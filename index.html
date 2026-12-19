@@ -6,7 +6,18 @@
 #boot-screen .boot-card{transition:opacity .18s ease}#boot-screen.is-leaving{mask-size:0% 100%,0% 100%;pointer-events:none}#boot-screen.is-leaving .boot-card{opacity:0}
 .boot-emblem{width:36px;height:36px;margin-bottom:18px}.boot-title{font-size:21px;letter-spacing:.18em;margin-bottom:42px}.boot-meta{justify-content:center;margin-bottom:28px}.boot-number{font:300 clamp(88px,20vw,128px)/1 system-ui,sans-serif;letter-spacing:-.07em;color:#f5e5c4}.boot-number small{font-size:.26em;letter-spacing:0;margin-left:10px;color:#c4a777}.boot-status{display:block;margin-top:22px;font-size:13px;line-height:1.7;color:#e1d2b6;word-break:keep-all}.boot-track{max-width:240px;margin:auto}
 @media(prefers-reduced-motion:reduce){ #boot-screen,#boot-screen .boot-card,.boot-track span{transition:none!important}}
-</style></head><body><section id="boot-screen" aria-label="음악당 로딩">
+</style>  <script type="module">
+    void (async () => {
+      try {
+        const { createSDK } = await import("https://h5sdk.onestore.net/lib/v1.2.0/onestore-h5-sdk.min.js");
+        const sdk = createSDK();
+        await sdk.initializeAsync();
+        sdk.setLoadingProgress(100);
+        await sdk.startGameAsync();
+      } catch {}
+    })();
+  </script>
+</head><body><section id="boot-screen" aria-label="음악당 로딩">
 <img class="boot-art" src="/loading-background.svg" alt="" fetchpriority="high"/>
 <div class="boot-card"><svg class="boot-emblem" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><circle cx="32" cy="32" r="30" opacity=".35"/><path d="M15 27 32 17l17 10H15Zm3 4h28M18 47h28M21 32v11m11-11v11m11-11v11M15 50h34"/></svg><div class="boot-meta"><span class="boot-number"><span id="boot-percent">0</span><small>%</small></span></div><div class="boot-track" id="boot-progress" role="progressbar" aria-label="음악당 준비 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="boot-bar"></span></div><span id="boot-label" class="boot-status" role="status">음악당을 준비하고 있어요</span></div>
 </section><script>
