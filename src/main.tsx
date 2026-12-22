@@ -779,7 +779,7 @@ function App(){
      hallPickerButton.current?.focus();
     }}>
      <button type="button" ref={hallPickerButton} className="tools-brand" aria-label="플리 공연 선택" aria-expanded={hallChoicesVisible} aria-controls="hall-choices" onClick={()=>{
-      if(!hallPickerOpen){audio?.wakeFromGesture();setMusicExpanded(false);world?.input.keys.clear();}
+      if(!hallPickerOpen){audio?.wakeFromGesture();setMusicExpanded(false);world?.input.keys.clear();setMenu(false);}
       setHallPickerOpen(!hallPickerOpen);
      }}>플리 <span className="hall-picker-caret" aria-hidden="true"/></button>
      <div id="hall-choices" className="hall-choices" data-usher-highlight role="group" aria-label="공연 선택" hidden={!hallChoicesVisible}>
@@ -788,7 +788,7 @@ function App(){
     </div>
     {entered&&<span className="visitor-count" title={connected?'함께 있는 관객':'연결을 기다리고 있어요'}><span className={`connection ${connected?'online':''}`}/><Icon name="people" size={18}/>{net?.local?'혼자 감상':net?.state?.visitors.length??'—'}</span>}
     <button className="icon-button" aria-label={audio?.enabled?'소리 끄기':'소리 켜기'} title={audio?.enabled?'소리 끄기':'소리 켜기'} onClick={()=>{if(audio){audio.toggle();savePreference(SOUND_CHOICE_KEY,!audio.soundRequested);}redraw(n=>n+1);}}><Icon name={audio?.enabled?'sound':'mute'}/></button>
-    {entered&&<button className={`icon-button menu-button ${menu?'active':''}`} aria-label="메뉴" aria-expanded={menu} aria-haspopup="menu" onClick={()=>setMenu(v=>!v)}><Icon name={menu?'close':'menu'}/></button>}
+    {entered&&<button className={`icon-button menu-button ${menu?'active':''}`} aria-label="메뉴" aria-expanded={menu} aria-haspopup="menu" onClick={()=>{setHallPickerOpen(false);setMenu(v=>!v);}}><Icon name={menu?'close':'menu'}/></button>}
    </nav>
   </header>}
    {world&&<EncoreTrainHint world={world} blocked={trainHintBlocked}/>}

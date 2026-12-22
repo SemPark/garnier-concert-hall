@@ -248,3 +248,8 @@
   column-gap: 4px;
   min-height: 44px;
 }
+
+/* Keep the settings sheet inside the full-screen app safe areas. */
+.settings-dialog {
+  max-height: min(620px, calc(100dvh - var(--safe-top, env(safe-area-inset-top, 0px)) - var(--safe-bottom, env(safe-area-inset-bottom, 0px)) - 24px));
+}
