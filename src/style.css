@@ -778,6 +778,8 @@ body.concert-interface-hidden :is(.visit-guide,.visitor-names,.usher-speech,.mob
  --safe-right:env(safe-area-inset-right,0px);
  --safe-bottom:env(safe-area-inset-bottom,0px);
  --safe-left:env(safe-area-inset-left,0px);
+ /* Phone WebViews can report safe-area-inset-top as 0 under a notch/status bar; phone portrait raises this to at least 48px. */
+ --safe-top-min:var(--safe-top);
 }
 .topbar{top:calc(28px + var(--safe-top));left:calc(32px + var(--safe-left));right:calc(32px + var(--safe-right))}
 .connection-banner{top:calc(110px + var(--safe-top))}
@@ -794,7 +796,7 @@ body.concert-interface-hidden :is(.visit-guide,.visitor-names,.usher-speech,.mob
 .encore-train-hint{bottom:calc(80px + var(--safe-bottom))}
 .ghost-table-discovery{bottom:calc(84px + var(--safe-bottom))}
 .dance-controls{bottom:calc(90px + var(--safe-bottom))}
-.wardrobe-dialog{max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px)}
+.wardrobe-dialog{max-height:calc(100dvh - var(--safe-top-min) - var(--safe-bottom) - 24px)}
 
 @media(max-width:900px){
  .topbar{top:calc(20px + var(--safe-top));left:calc(20px + var(--safe-left));right:calc(20px + var(--safe-right))}
@@ -811,23 +813,31 @@ body.concert-interface-hidden :is(.visit-guide,.visitor-names,.usher-speech,.mob
 @media(max-width:700px){
  .room-note{top:calc(78px + var(--safe-top));left:calc(18px + var(--safe-left));right:calc(18px + var(--safe-right))}
 }
+/* Phone portrait: a notch/status bar may be present even when env(safe-area-inset-top) is 0 (app WebView).
+   Keep at least 48px, and use the real inset unchanged when it is larger (no double counting). Short landscape
+   viewports (max-height:500px) have no top notch and stay on the plain env() value. */
+@media(max-width:540px) and (min-height:501px){
+ :root{--safe-top-min:max(env(safe-area-inset-top,0px),48px)}
+}
 @media(max-width:540px){
- .topbar{top:calc(18px + var(--safe-top));left:calc(17px + var(--safe-left));right:calc(17px + var(--safe-right))}
- .connection-banner{top:calc(88px + var(--safe-top))}
- /* Below the mobile header pill (18px + 54px) with a small gap. */
- .icon-menu{top:calc(78px + var(--safe-top));right:calc(19px + var(--safe-right))}
- .seat-open{top:calc(84px + var(--safe-top));right:calc(17px + var(--safe-right))}
- .seat-panel{top:calc(133px + var(--safe-top));right:calc(17px + var(--safe-right))}
- .view-toggle{top:calc(84px + var(--safe-top));right:calc(138px + var(--safe-right))}
- .framing-toggle{top:calc(84px + var(--safe-top));right:calc(232px + var(--safe-right))}
- .stairs-open{top:calc(135px + var(--safe-top));right:calc(17px + var(--safe-right))}
+ /* Every top HUD anchor shares one --safe-top-min base: .topbar pill (54px) + 6px gap. */
+ .topbar{top:calc(var(--safe-top-min) + 10px);left:calc(17px + var(--safe-left));right:calc(17px + var(--safe-right))}
+ .connection-banner{top:calc(var(--safe-top-min) + 80px)}
+ .home-menu{top:calc(var(--safe-top-min) + 70px);right:calc(16px + var(--safe-right))}
+ .room-note{top:calc(var(--safe-top-min) + 70px);left:calc(18px + var(--safe-left));right:calc(18px + var(--safe-right))}
+ .icon-menu{top:calc(var(--safe-top-min) + 70px);right:calc(19px + var(--safe-right));max-height:calc(100dvh - var(--safe-top-min) - var(--safe-bottom) - 131px)}
+ .seat-open{top:calc(var(--safe-top-min) + 76px);right:calc(17px + var(--safe-right))}
+ .seat-panel{top:calc(var(--safe-top-min) + 125px);right:calc(17px + var(--safe-right))}
+ .view-toggle{top:calc(var(--safe-top-min) + 76px);right:calc(138px + var(--safe-right))}
+ .framing-toggle{top:calc(var(--safe-top-min) + 76px);right:calc(232px + var(--safe-right))}
+ .stairs-open{top:calc(var(--safe-top-min) + 127px);right:calc(17px + var(--safe-right))}
  .toast{bottom:calc(112px + var(--safe-bottom))!important}
- .ticket-dialog{padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left)}
+ .ticket-dialog{padding:var(--safe-top-min) var(--safe-right) var(--safe-bottom) var(--safe-left)}
 }
 /* On phones the bottom stack shares its row with the corner help button, so it stops short of it. */
 @media(max-width:425px){
  :root{--bottom-dock-width:calc(100vw - var(--safe-left) - var(--safe-right) - 128px)}
- .icon-menu{max-height:calc(100dvh - var(--safe-top) - var(--safe-bottom) - 198px)}
+ .icon-menu{max-height:calc(100dvh - var(--safe-top-min) - var(--safe-bottom) - 190px)}
  .bottom-center,.bottom-center .toast,.mirror-hint,.seat-hint{max-width:var(--bottom-dock-width)}
  .reaction-panel{width:min(340px,var(--bottom-dock-width))}
 }
