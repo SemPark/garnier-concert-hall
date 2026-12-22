@@ -5,7 +5,7 @@ import * as T from 'three';
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {poseVillager} from '../character/villager';
 import type {Gesture} from '../../shared/gestures';
-import {buildFork,buildWineGlass,WINE_SCALE} from './DinnerDishes';
+import {buildFork} from './DinnerDishes';
 import {buildCoffeeCup} from '../character/CoffeeCup';
 import {buildTeaGuest,type TeaGuest} from './GhostTeaParty';
 import {buildGhostCostume,type GhostCostume} from './GhostCostumes';
@@ -23,7 +23,7 @@ export type GhostSpot={dance?:DancePose;x:number;y:number;z:number;yaw:number;id
  behavior?:NpcPose;
  /** Hall ghosts (not visitors) share one blue. */npc?:boolean;
  /** A visitor gesture and its age in seconds: posed with the same hand targets and body lean as the people. */gesture?:Gesture|null;age?:number;
- /** What a diner has: the drink they lift while sipping and the colour of the bite on their fork. */drink?:'coffee'|'wine'|'tea';bite?:number;
+ /** What a diner has: the drink they lift while sipping and the colour of the bite on their fork. */drink?:'coffee'|'tea';bite?:number;
  /** The ghosts above the stage: wings and a halo. */angel?:boolean;
  /** Moving right now: steps and arm swing. */walking?:boolean};
 
@@ -191,8 +191,8 @@ const GOLD=new T.MeshBasicMaterial({color:0xe6bf5a}),FEATHER=new T.MeshBasicMate
 /** Where a ghost's mouth would be: on the front of the sheet, below and between the eyes (head centre is the origin, facing +z). */
 export const MOUTH=new T.Vector3(0,-.1,.38);
 const SHOULDER=new T.Vector3(-.28,-.12,0),ARM=.48,BACK=new T.Vector3(0,0,-1),TINES_DOWN=new T.Vector3(0,-.5,.85).normalize(),TIP=.45;
-/** Hand positions: over the plate, holding a glass above the table, and where the hand must be for the fork's bite
- * (0.15 m past the hand) or the tipped rim of the glass or cup to touch MOUTH. */
+/** Hand positions: over the plate, holding a cup above the table, and where the hand must be for the fork's bite
+ * (0.15 m past the hand) or the tipped rim of the cup to touch MOUTH. */
 // The plate's centre is 0.82 m in front of the seat, its food 0.96 m above the seat height (see DinnerDishes); a seated
 // ghost's head centre is 0.21 m forward and 1.36 m up. The fork's tip (0.15 m past the hand) lands on that centre.
 const PLATE_CENTRE=new T.Vector3(0,-.4,.61),PLATE_HAND=new T.Vector3(-.07,-.3,.51),REACH=.22,HIPS=new T.Vector3(0,-.7,0),X=new T.Vector3(1,0,0),
@@ -200,17 +200,14 @@ const PLATE_CENTRE=new T.Vector3(0,-.4,.61),PLATE_HAND=new T.Vector3(-.07,-.3,.5
  CUP_AT_MOUTH=new T.Vector3(-.12,-.102,.466),
  // Held out in front first, far enough that the mug (0.07 m radius, 0.12 m inside the hand) stays clear of the sheet.
  CUP_HAND=new T.Vector3(-.3,-.28,.47);
-const GLASS_HAND=new T.Vector3(-.2,-.3,.42),FORK_AT_MOUTH=new T.Vector3(-.134,-.138,.457),
- WINE_GRIP=.11,WINE_HEIGHT=.175*WINE_SCALE,
- // The vessel tips about its foot, which hangs `grip` below the hand.
- atMouth=(height:number,grip:number)=>new T.Vector3(-.03,MOUTH.y+grip-height*Math.cos(TIP),MOUTH.z+height*Math.sin(TIP)+.02),WINE_AT_MOUTH=atMouth(WINE_HEIGHT,WINE_GRIP);
-/** Fork (with a bite), wine glass and cup for a ghost's hand while it eats or drinks; the people's own models. */
+const FORK_AT_MOUTH=new T.Vector3(-.134,-.138,.457);
+/** Fork (with a bite), cup and tea cup for a ghost's hand while it eats or drinks; the people's own models. */
 function tableware(){
  const tea=buildTeaCup();tea.position.set(.13,-.08,0);
- const kit=new T.Group(),fork=buildFork(),bite=new T.Mesh(new T.IcosahedronGeometry(.028,1),new T.MeshStandardMaterial({roughness:.6})),wine=buildWineGlass(),cup=new T.Group(),mug=buildCoffeeCup();
+ const kit=new T.Group(),fork=buildFork(),bite=new T.Mesh(new T.IcosahedronGeometry(.028,1),new T.MeshStandardMaterial({roughness:.6})),cup=new T.Group(),mug=buildCoffeeCup();
  // The mug hangs from its handle (0.12 m out, 0.105 m up on the model), which sits in the hand; the body is towards the middle.
  mug.scale.setScalar(1);mug.rotation.y=Math.PI;mug.position.set(.12,-.105,0);cup.add(mug);
- bite.position.set(0,.01,-.15);fork.add(bite);wine.scale.setScalar(WINE_SCALE);wine.position.y=-WINE_GRIP;kit.add(fork,wine,cup,tea);return {kit,fork,bite,wine,cup,tea};
+ bite.position.set(0,.01,-.15);fork.add(bite);kit.add(fork,cup,tea);return {kit,fork,bite,cup,tea};
 }
 /** Wings and a halo for a ghost that flies over the stage; set at the ghost's head centre, facing +z. */
 function angelKit(){
@@ -477,8 +474,8 @@ export class Ghosts{
     if(eat||g.gesture==='drink'){
      // At the table the hand is steered in the ghost's own space so the fork's bite or the rim of the cup ends at MOUTH.
      // up: 0 at the plate / held over the table, 1 at the mouth (the people's timing).
-     const up=eat?step(age,.75,1.3)*(1-step(age,1.9,2.5)):step(age,.3,.9)*(1-step(age,2.2,2.8)),wine=g.drink==='wine';
-     const low=eat?PLATE_HAND:wine?GLASS_HAND:CUP_HAND,high=eat?FORK_AT_MOUTH:wine?WINE_AT_MOUTH:CUP_AT_MOUTH;
+     const up=eat?step(age,.75,1.3)*(1-step(age,1.9,2.5)):step(age,.3,.9)*(1-step(age,2.2,2.8));
+     const low=eat?PLATE_HAND:CUP_HAND,high=eat?FORK_AT_MOUTH:CUP_AT_MOUTH;
      this.d.copy(REST[0]).multiplyScalar(ARM).add(SHOULDER).lerp(this.hand.copy(low).lerp(high,up),Math.min(1,w));
      // Reaching the middle of the plate takes a small lean forward; the arm is aimed from the leaned shoulder.
      const reach=eat?REACH*(1-up)*Math.min(1,w):0;
@@ -490,7 +487,7 @@ export class Ghosts{
       // The tines point down at the plate, then at the mouth.
       t.fork.visible=eat;if(eat)t.fork.quaternion.setFromUnitVectors(BACK,this.hand.copy(MOUTH).sub(FORK_AT_MOUTH).normalize().lerp(TINES_DOWN.copy(PLATE_CENTRE).sub(PLATE_HAND).normalize(),1-up).normalize());
       t.bite.visible=eat&&g.bite!==undefined&&age>.6&&age<1.5;if(g.bite!==undefined)(t.bite.material as T.MeshStandardMaterial).color.setHex(g.bite);
-      t.wine.visible=!eat&&wine;t.cup.visible=!eat&&g.drink==='coffee';t.tea.visible=!eat&&g.drink==='tea';t.wine.rotation.x=t.cup.rotation.x=t.tea.rotation.x=eat?0:-TIP*step(age,.7,1.2)*(1-step(age,2,2.5));
+      t.cup.visible=!eat&&g.drink==='coffee';t.tea.visible=!eat&&g.drink==='tea';t.cup.rotation.x=t.tea.rotation.x=eat?0:-TIP*step(age,.7,1.2)*(1-step(age,2,2.5));
      }
     }
     this.b.set(pose.lean+lean+pose.headPitch*.5*w,-(pose.sway+pose.headRoll*.5)*w,pose.turn+(pose.turn?pose.headYaw:0));

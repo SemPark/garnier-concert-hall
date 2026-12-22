@@ -2080,7 +2080,6 @@ export class World{
    const seated=this.ridingTrain||this.pose==='sit';
    this.avatar.holdingCoffee=this.zone==='lobby'&&this.coffee||sip&&this.drink==='coffee';
    this.avatar.holdingTea=sip&&this.drink==='tea';
-   this.avatar.holdingWine=sip&&this.drink==='wine';
    this.avatar.holdingMacaron=this.zone==='lobby'&&this.macaron;
    this.avatar.holdingBouquet=!!this.wishFlowerCard&&!(this.avatar.holdingMacaron&&this.gesture==='eat'&&gestureAge<gestureSeconds('eat'));
    this.avatar.macaronBites=this.net.state?.visitors.find(v=>v.id===this.net.selfId)?.macaronBites??0;
