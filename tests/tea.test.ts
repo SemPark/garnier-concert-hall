@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {serveTea,TEA_POUR_MS} from '../shared/tea';
-import {isDish} from '../shared/dishes';
 import {SEATS} from '../shared/venue';
 import {TEA_TABLE} from '../shared/storyGuestSeats';
 import {LocalConcert} from '../src/network/LocalConcert';
@@ -44,7 +43,7 @@ test('tea waits for pouring, allows three sips and supports discarding or standi
 test('ordering tea replaces only the drink and cancels the previous drink expiry',()=>{
  const concert=diner(),v=concert.visitor;
  assert.equal(concert.send({type:'dish',dish:'salad'}),true);
- assert.equal(concert.send({type:'dish',dish:'coffee'}),true);
+ assert.equal(concert.send({type:'dish',dish:'wine'}),true);
  v.drinkSips=2;v.drinkEmptyAt=1;
  assert.equal(concert.send({type:'dish',dish:'tea'}),true);
  assert.equal(v.dish,'salad');
@@ -52,11 +51,4 @@ test('ordering tea replaces only the drink and cancels the previous drink expiry
  assert.equal(v.drinkSips,0);
  assert.equal(v.drinkEmptyAt,undefined);
  assert.equal(concert.snapshot().visitors[0].drink,'tea');
-});
-
-test('the removed wine option is rejected as a dish and leaves the table unchanged',()=>{
- const concert=diner(),v=concert.visitor;
- assert.equal(isDish('wine'),false);
- assert.equal(concert.send({type:'dish',dish:'wine'} as unknown as Parameters<typeof concert.send>[0]),false);
- assert.equal(v.dish,undefined);assert.equal(v.drink,undefined);
 });

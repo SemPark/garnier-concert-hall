@@ -1,4 +1,4 @@
-.program-book-dialog{box-sizing:border-box;width:min(92vw,540px);max-height:min(90dvh,calc(100dvh - var(--safe-top-min,env(safe-area-inset-top,0px)) - var(--safe-bottom,env(safe-area-inset-bottom,0px)) - 24px));margin:auto;padding:20px;border:1px solid #c6a16c;border-radius:10px;background:#481b28;color:#f4e7cd;box-shadow:0 25px 80px #0009;overflow:hidden}
+.program-book-dialog{box-sizing:border-box;width:min(92vw,540px);max-height:90dvh;margin:auto;padding:20px;border:1px solid #c6a16c;border-radius:10px;background:#481b28;color:#f4e7cd;box-shadow:0 25px 80px #0009;overflow:hidden}
 .program-book-dialog[open]{display:flex;flex-direction:column}
 .program-book-dialog::backdrop{background:#100c12a6}
 .program-book-dialog header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}

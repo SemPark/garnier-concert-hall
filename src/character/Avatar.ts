@@ -1,6 +1,6 @@
 import {turnForHighFive,type HighFivePose} from './highFivePose';
 import {buildTeaCup} from './TeaCup';
-import {buildFork} from '../scene/DinnerDishes';
+import {buildFork,buildWineGlass,WINE_SCALE} from '../scene/DinnerDishes';
 import {JAZZ_HALL} from '../../shared/hallKind';
 import {buildCoffeeCup,buildMacaron} from './CoffeeCup';
 import {faceGeometry,faceFarGeometry,faceSurfaceZ,paintFace} from './Face';
@@ -274,7 +274,7 @@ export class Avatar{
    if(cloth)prepareClothContact(o.geometry,cloth);
    o.material=frontLitMaterial(o.material,cloth?'cloth':'body');
   }});
-  if(!instrument){this.fork=buildFork();this.fork.scale.setScalar(0);this.forkBite=new T.Mesh(forkBiteGeometry,new T.MeshStandardMaterial({roughness:.6}));this.forkBite.position.set(0,.01,-.15);this.fork.add(this.forkBite);this.rightHand.add(this.fork);this.coffeeCup=buildCoffeeCup();this.rightHand.add(this.coffeeCup);this.teaCup=buildTeaCup();this.teaCup.position.set(-.13,-.08,-.035);this.teaCup.rotation.y=Math.PI;this.teaCup.scale.setScalar(0);this.rightHand.add(this.teaCup);this.macaron=buildMacaron();this.macaron.scale.setScalar(0);this.leftHand.add(this.macaron);}
+  if(!instrument){this.fork=buildFork();this.fork.scale.setScalar(0);this.forkBite=new T.Mesh(forkBiteGeometry,new T.MeshStandardMaterial({roughness:.6}));this.forkBite.position.set(0,.01,-.15);this.fork.add(this.forkBite);this.rightHand.add(this.fork);this.wineGlass=buildWineGlass();this.wineGlass.position.set(-.07,-.03,-.05);this.wineGlass.scale.setScalar(0);this.rightHand.add(this.wineGlass);this.coffeeCup=buildCoffeeCup();this.rightHand.add(this.coffeeCup);this.teaCup=buildTeaCup();this.teaCup.position.set(-.13,-.08,-.035);this.teaCup.rotation.y=Math.PI;this.teaCup.scale.setScalar(0);this.rightHand.add(this.teaCup);this.macaron=buildMacaron();this.macaron.scale.setScalar(0);this.leftHand.add(this.macaron);}
   const shadow=new T.Mesh(shadowGeometry,shadowMaterial);shadow.rotation.x=-Math.PI/2;shadow.position.y=.012;this.root.add(shadow);
   if(instrument){buildInstrument(instrument,this.instrument,this.leftHand,this.rightHand);if(FLOOR_INSTRUMENTS.has(instrument)){this.root.add(this.instrument);this.instrument.userData.floorAnchored=true;if(instrument==='cello')this.instrument.position.y=.64;}}
   if(instrument==='conductor'||vocalist)santaHat(this.head,vocalist);
@@ -467,7 +467,8 @@ export class Avatar{
  trainPassenger=false;
  /** Colour of the forkful while this visitor eats a dinner dish (null: not dining). The fork is shown only while eating. */
  diningBite:number|null=null;
- private faceFront?:number;private fork?:T.Group;private forkBite?:T.Mesh;
+ /** Holding the dinner wine glass (only while sipping); it drinks exactly like the lobby coffee. */
+ holdingWine=false;private wineGlass?:T.Group;private faceFront?:number;private fork?:T.Group;private forkBite?:T.Mesh;
  update(time:number,speed:number,sitting:boolean|number,performing:boolean,gesture?:Gesture|null,gestureAge=10,dt=1/60,cameraFacing?:CameraFacing,keepArmJoints=false,lunarSwing?:number){
   if(!keepArmJoints)for(const arm of [this.left,this.right]){
    if(arm.hand.parent===arm.shoulder)continue;
@@ -566,6 +567,7 @@ export class Avatar{
    this.aimAt(this.left,-.45-Math.sin(u+.7)*.22*play,1.12+Math.sin(u*.5)*.3*play,-.22);
   }
   // The left hand carries the candle; backward greetings and hush use the free right hand.
+  if(this.wineGlass){this.wineGlass.scale.setScalar(this.holdingWine?WINE_SCALE:0);this.wineGlass.rotation.x=0;}
   if(this.teaCup){this.teaCup.scale.setScalar(this.holdingTea?1:0);this.teaCup.rotation.x=0;}
   if(this.coffeeCup){this.coffeeCup.scale.setScalar(this.holdingCoffee?1:0);this.coffeeCup.rotation.x=0;}
   if(this.macaron){
@@ -585,14 +587,14 @@ export class Avatar{
     this.aimAt(arm,...greetingTarget(gestureAge,side),pose.weight*weight);
    }
   }
-  const vessel=this.holdingTea?this.teaCup:this.holdingCoffee?this.coffeeCup:undefined;
+  const vessel=this.holdingTea?this.teaCup:this.holdingWine?this.wineGlass:this.holdingCoffee?this.coffeeCup:undefined;
   if(gesture==='drink'&&vessel&&pose.weight>0&&!type){
    // Raise the drink first, tilt back for the sip, then straighten before lowering it.
    const sip=T.MathUtils.smoothstep(gestureAge,.38,.9)*(1-T.MathUtils.smoothstep(gestureAge,1.6,2.3));
    this.head.rotation.x+=(this.holdingTea?.16:.46)*sip;
    vessel.rotation.x=this.holdingTea?.12*pose.weight+.22*sip:.28*pose.weight+.4*sip;
-   const rimHeight=this.holdingTea?.12:.14;
-   const rimRadius=this.holdingTea?.105:.078;
+   const rimHeight=this.holdingWine?.175*WINE_SCALE:this.holdingTea?.12:.14;
+   const rimRadius=this.holdingWine?.036*WINE_SCALE:this.holdingTea?.105:.078;
    // The tea handle faces the hand via a half turn: its lip nearest the face is local -z.
    // Align that lip, leaving the bowl out in front of the face throughout the sip.
    const rim=new T.Vector3(0,rimHeight,this.holdingTea?-rimRadius:rimRadius).applyQuaternion(vessel.quaternion).add(vessel.position);
